@@ -3,6 +3,8 @@ defmodule Skeleton.Cast.PasswordTest do
   alias Skeleton.App.User
   import Skeleton.Cast.Password
 
+  doctest Skeleton.Cast.Password
+
   describe "Validating default regexp password" do
     test "valid password" do
       changeset = cast("Ab,11111")

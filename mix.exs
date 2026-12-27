@@ -20,22 +20,32 @@ defmodule SkeletonCast.MixProject do
       maintainers: @maintainers,
       description: "Elixir structure",
       start_permanent: Mix.env() == :prod,
-      deps: deps()
-
+      deps: deps(),
+      docs: docs()
     ]
   end
 
   # Run "mix help compile.app" to learn about applications.
   def application do
     [
-      extra_applications: [:logger],
+      extra_applications: [:logger]
     ]
   end
 
   # Run "mix help deps" to learn about dependencies.
   defp deps do
     [
-      {:ecto, "~> 3.0"}
+      {:ecto, "~> 3.0"},
+      {:ex_doc, "~> 0.34", only: :dev, runtime: false}
+    ]
+  end
+
+  # Configuração do ExDoc (`mix docs`).
+  defp docs do
+    [
+      main: "readme",
+      extras: ["README.md", "CHANGELOG.md"],
+      source_ref: "master"
     ]
   end
 
