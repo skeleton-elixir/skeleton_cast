@@ -97,6 +97,21 @@ do protocolo no caso do YouTube (`https://youtu.be/...`).
 > links do YouTube. A validação é apenas de formato e não substitui uma
 > verificação de segurança da URL.
 
+## Skill para o Claude
+
+A skill `skeleton-cast-lib` ensina o Claude a instalar, configurar e usar a
+biblioteca. Depois de `mix deps.get`, rode na raiz do seu projeto:
+
+```sh
+mkdir -p .claude/skills
+
+# Link simbólico: acompanha as atualizações da dependência
+ln -s ../../deps/skeleton_cast/skills/skeleton-cast-lib .claude/skills/skeleton-cast-lib
+
+# Ou cópia, se preferir versionar os arquivos no seu projeto
+cp -R deps/skeleton_cast/skills/skeleton-cast-lib .claude/skills/
+```
+
 ## Desenvolvimento
 
 O `mix.lock` atual requer um Elixir recente para desenvolver a biblioteca.

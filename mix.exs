@@ -57,7 +57,7 @@ defmodule SkeletonCast.MixProject do
       maintainers: @maintainers,
       licenses: ["MIT"],
       links: %{github: @url},
-      files: ~w(lib) ++ ~w(CHANGELOG.md LICENSE mix.exs README.md)
+      files: ~w(lib skills) ++ ~w(CHANGELOG.md LICENSE mix.exs README.md)
     ]
   end
 end

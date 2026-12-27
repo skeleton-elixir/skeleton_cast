@@ -11,6 +11,7 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 - Documentação (`@moduledoc`, `@doc`, `@spec` e comentários) dos módulos de
   e-mail, senha e URL de vídeo.
 - Doctests dos exemplos da documentação.
+- Skill do Claude em `skills/skeleton-cast-lib`.
 - ExDoc como dependência de desenvolvimento (`mix docs`).
 
 ### Alterado
