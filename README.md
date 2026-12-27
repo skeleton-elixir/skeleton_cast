@@ -1,17 +1,19 @@
+[English](README.md) | [Português (Brasil)](README.pt-BR.md)
+
 # SkeletonCast
 
-Funções de cast e validação para `Ecto.Changeset`, usadas nos projetos
-Skeleton: e-mail, senha e URL de vídeo.
+Cast and validation functions for `Ecto.Changeset`, used in Skeleton projects:
+email, password and video URL.
 
-| Módulo | Função | O que faz |
+| Module | Function | What it does |
 | --- | --- | --- |
-| `Skeleton.Cast.Email` | `cast_email/3` | Normaliza (minúsculas e sem espaços nas pontas) e valida o formato |
-| `Skeleton.Cast.Password` | `cast_password/3` | Valida os requisitos de complexidade |
-| `Skeleton.Cast.VideoUrl` | `cast_video_url/3` | Normaliza e valida URLs do YouTube e do Vimeo |
+| `Skeleton.Cast.Email` | `cast_email/3` | Normalizes (lowercase, no surrounding whitespace) and validates the format |
+| `Skeleton.Cast.Password` | `cast_password/3` | Validates complexity requirements |
+| `Skeleton.Cast.VideoUrl` | `cast_video_url/3` | Normalizes and validates YouTube and Vimeo URLs |
 
-## Instalação
+## Installation
 
-O pacote não está publicado no Hex. Adicione a dependência pelo GitHub no seu
+The package is not published on Hex. Add the dependency from GitHub in your
 `mix.exs`:
 
 ```elixir
@@ -22,17 +24,18 @@ def deps do
 end
 ```
 
-Requer Elixir `~> 1.10` e Ecto `~> 3.0` (versões recentes do Ecto exigem um
-Elixir mais novo).
+Requires Elixir `~> 1.10` and Ecto `~> 3.0` (recent Ecto versions require a newer
+Elixir).
 
-## Uso
+## Usage
 
-Todas as funções recebem o changeset, o nome do campo e uma lista de opções. O
-changeset precisa ter passado por `Ecto.Changeset.cast/4` antes, pois o valor é
-lido de `changeset.params`. Não é preciso incluir o campo na lista desse cast.
+Every function takes the changeset, the field name and a list of options. The
+changeset must have been through `Ecto.Changeset.cast/4` first, because the value
+is read from `changeset.params`. The field does not need to be in the list of
+that cast.
 
 ```elixir
-defmodule MinhaApp.Usuario do
+defmodule MyApp.User do
   use Ecto.Schema
 
   import Ecto.Changeset
@@ -40,16 +43,16 @@ defmodule MinhaApp.Usuario do
   import Skeleton.Cast.Password
   import Skeleton.Cast.VideoUrl
 
-  schema "usuarios" do
-    field :nome, :string
+  schema "users" do
+    field :name, :string
     field :email, :string
     field :password, :string
     field :video_url, :string
   end
 
-  def changeset(usuario, params) do
-    usuario
-    |> cast(params, [:nome])
+  def changeset(user, params) do
+    user
+    |> cast(params, [:name])
     |> cast_email(:email, required: true)
     |> cast_password(:password, required: true)
     |> cast_video_url(:video_url, sources: [:youtube, :vimeo])
@@ -57,64 +60,64 @@ defmodule MinhaApp.Usuario do
 end
 ```
 
-### E-mail
+### Email
 
 ```elixir
 cast_email(changeset, :email, required: true)
 ```
 
-`"  Pessoa@Exemplo.COM "` é salvo como `"pessoa@exemplo.com"`.
+`"  Person@Example.COM "` is stored as `"person@example.com"`.
 
-### Senha
+### Password
 
-Sem opções de requisito, exige pelo menos 8 caracteres, com minúscula,
-maiúscula, número e um de `@ $ ! % * ? & , -`.
+With no requirement options, it requires at least 8 characters, with a lowercase
+letter, an uppercase letter, a digit and one of `@ $ ! % * ? & , -`.
 
 ```elixir
-# Regra padrão
+# Default rule
 cast_password(changeset, :password)
 
-# Apenas os requisitos informados (a regra padrão deixa de valer)
+# Only the given requirements (the default rule no longer applies)
 cast_password(changeset, :password, number: true, size: 10)
 
-# Expressão regular própria
+# Custom regular expression
 cast_password(changeset, :password, regexp: ~r/^\d{6}$/)
 ```
 
-Opções: `:required`, `:uppercase`, `:downcase`, `:number`, `:character`,
-`:size` e `:regexp`. O módulo não gera hash da senha.
+Options: `:required`, `:uppercase`, `:downcase`, `:number`, `:character`,
+`:size` and `:regexp`. The module does not hash the password.
 
-### URL de vídeo
+### Video URL
 
 ```elixir
 cast_video_url(changeset, :video_url, sources: [:youtube])
 ```
 
-A opção `:sources` é obrigatória e aceita `:youtube` e `:vimeo`. A URL precisa
-do protocolo no caso do YouTube (`https://youtu.be/...`).
+The `:sources` option is mandatory and accepts `:youtube` and `:vimeo`. YouTube
+URLs need the protocol (`https://youtu.be/...`).
 
-> **Atenção:** o valor é convertido inteiro para minúsculas, o que pode quebrar
-> links do YouTube. A validação é apenas de formato e não substitui uma
-> verificação de segurança da URL.
+> **Warning:** the whole value is converted to lowercase, which can break YouTube
+> links. Validation only checks the format and is not a substitute for a security
+> check of the URL.
 
-## Skill para o Claude
+## Claude skill
 
-A skill `skeleton-cast-lib` ensina o Claude a instalar, configurar e usar a
-biblioteca. Depois de `mix deps.get`, rode na raiz do seu projeto:
+The `skeleton-cast-lib` skill teaches Claude how to install, configure and use
+the library. After `mix deps.get`, run this at the root of your project:
 
 ```sh
 mkdir -p .claude/skills
 
-# Link simbólico: acompanha as atualizações da dependência
+# Symbolic link: follows updates to the dependency
 ln -s ../../deps/skeleton_cast/skills/skeleton-cast-lib .claude/skills/skeleton-cast-lib
 
-# Ou cópia, se preferir versionar os arquivos no seu projeto
+# Or a copy, if you prefer to version the files in your project
 cp -R deps/skeleton_cast/skills/skeleton-cast-lib .claude/skills/
 ```
 
-## Desenvolvimento
+## Development
 
-O `mix.lock` atual requer um Elixir recente para desenvolver a biblioteca.
+The current `mix.lock` requires a recent Elixir to develop the library.
 
 ```sh
 mix deps.get

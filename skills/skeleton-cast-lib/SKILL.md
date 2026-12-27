@@ -1,28 +1,31 @@
 ---
 name: skeleton-cast-lib
-description: Instala, configura e usa a biblioteca Elixir skeleton_cast (casts e validações de e-mail, senha e URL de vídeo em Ecto.Changeset). Use quando o usuário pedir para adicionar ou configurar o skeleton_cast, usar cast_email, cast_password ou cast_video_url, validar e-mail, senha ou link do YouTube/Vimeo em um changeset, testar esses campos, ou depurar erros como "has invalid format", Ecto.CastError ou Protocol.UndefinedError vindos dessas funções. Acione também com "/skeleton-cast-lib".
+description: Installs, configures and uses the skeleton_cast Elixir library (casts and validations of email, password and video URL in Ecto.Changeset). Use when the user asks to add or configure skeleton_cast, use cast_email, cast_password or cast_video_url, validate an email, password or YouTube/Vimeo link in a changeset, test those fields, or debug errors such as "has invalid format", Ecto.CastError or Protocol.UndefinedError coming from these functions. Also trigger on "/skeleton-cast-lib".
 ---
+
+[English](SKILL.md) | [Português (Brasil)](SKILL.pt-BR.md)
 
 # skeleton_cast
 
-Biblioteca com três funções que fazem cast e validação de um campo em um
+A library with three functions that cast and validate a field in an
 `Ecto.Changeset`:
 
-| Import | Função |
+| Import | Function |
 | --- | --- |
 | `Skeleton.Cast.Email` | `cast_email(changeset, field, opts \\ [])` |
 | `Skeleton.Cast.Password` | `cast_password(changeset, field, opts \\ [])` |
 | `Skeleton.Cast.VideoUrl` | `cast_video_url(changeset, field, opts \\ [])` |
 
-Referências:
+References:
 
-- [references/api.md](references/api.md): cada opção, com exemplos e resultados.
-- [references/testes-e-problemas.md](references/testes-e-problemas.md): como
-  testar, erros comuns e limitações.
+- [references/api.md](references/api.md): every option, with examples and
+  results.
+- [references/testing-and-troubleshooting.md](references/testing-and-troubleshooting.md):
+  how to test, common errors and limitations.
 
-## Instalação
+## Installation
 
-1. O pacote não está no Hex. Em `mix.exs`, use o GitHub:
+1. The package is not on Hex. In `mix.exs`, use GitHub:
 
    ```elixir
    defp deps do
@@ -33,28 +36,28 @@ Referências:
    end
    ```
 
-   Projetos com `ecto_sql` já trazem o Ecto. Para builds reproduzíveis, mantenha
-   o `mix.lock` versionado ou fixe um commit com `ref: "<sha>"`.
+   Projects with `ecto_sql` already bring in Ecto. For reproducible builds, keep
+   `mix.lock` under version control or pin a commit with `ref: "<sha>"`.
 
-2. Baixe e compile:
+2. Fetch and compile:
 
    ```sh
    mix deps.get
    mix compile
    ```
 
-Requisitos declarados: Elixir `~> 1.10` e Ecto `~> 3.0`. Em Elixir recente, use
-também um Ecto recente (o Ecto 3.4.5 não compila no Elixir 1.20).
+Declared requirements: Elixir `~> 1.10` and Ecto `~> 3.0`. On a recent Elixir,
+use a recent Ecto too (Ecto 3.4.5 does not compile on Elixir 1.20).
 
-## Configuração
+## Configuration
 
-Não há configuração: nada em `config/`, nenhum processo para supervisionar e
-nenhuma migration. Basta importar o módulo no schema que vai usar.
+There is no configuration: nothing in `config/`, no process to supervise and no
+migration. Just import the module in the schema that will use it.
 
-## Uso
+## Usage
 
 ```elixir
-defmodule MinhaApp.Usuario do
+defmodule MyApp.User do
   use Ecto.Schema
 
   import Ecto.Changeset
@@ -62,54 +65,56 @@ defmodule MinhaApp.Usuario do
   import Skeleton.Cast.Password
   import Skeleton.Cast.VideoUrl
 
-  schema "usuarios" do
-    field :nome, :string
+  schema "users" do
+    field :name, :string
     field :email, :string
     field :password, :string, virtual: true, redact: true
     field :video_url, :string
   end
 
-  def changeset(usuario, params) do
-    usuario
-    |> cast(params, [:nome])
-    |> validate_required([:nome])
+  def changeset(user, params) do
+    user
+    |> cast(params, [:name])
+    |> validate_required([:name])
     |> cast_email(:email, required: true)
-    |> cast_password(:password, required: is_nil(usuario.id))
+    |> cast_password(:password, required: is_nil(user.id))
     |> cast_video_url(:video_url, sources: [:youtube, :vimeo])
   end
 end
 ```
 
-Regras que valem para as três funções:
+Rules that apply to all three functions:
 
-1. **Chame `Ecto.Changeset.cast/4` antes.** O valor é lido de
-   `changeset.params`; sem isso ocorre `Ecto.CastError`. A lista do `cast/4`
-   pode ser vazia: `cast(usuario, params, [])`.
-2. **Não repita o campo na lista do `cast/4`.** A própria função faz o cast.
-3. **`required: true`** é a forma de exigir o campo. O padrão é opcional.
-4. **Unicidade, hash e confirmação** ficam por conta da aplicação:
+1. **Call `Ecto.Changeset.cast/4` first.** The value is read from
+   `changeset.params`; without it you get `Ecto.CastError`. The `cast/4` list
+   may be empty: `cast(user, params, [])`.
+2. **Do not repeat the field in the `cast/4` list.** The function casts it
+   itself.
+3. **`required: true`** is how you require the field. The default is optional.
+4. **Uniqueness, hashing and confirmation** are up to the application:
 
    ```elixir
-   usuario
+   user
    |> changeset(params)
    |> unique_constraint(:email)
    |> validate_confirmation(:password, required: true)
    ```
 
-   `unique_constraint/3` exige um índice único no banco. O hash da senha deve
-   ser gerado pela aplicação, somente quando `changeset.valid?`.
+   `unique_constraint/3` requires a unique index in the database. The password
+   hash must be generated by the application, only when `changeset.valid?`.
 
-## Segurança
+## Security
 
-Essas funções validam **formato**. Elas não são verificações de segurança: não
-confirmam que um e-mail existe, não medem se uma senha é forte contra ataques e
-não garantem que uma URL seja segura. Valide o que for sensível na aplicação.
+These functions validate **format**. They are not security checks: they do not
+confirm that an email exists, do not measure whether a password is strong against
+attacks and do not guarantee that a URL is safe. Validate anything sensitive in
+the application.
 
-## Ao aplicar esta skill
+## When applying this skill
 
-1. Confira se a dependência já está no `mix.exs`.
-2. Identifique o schema e os campos, e importe só os módulos necessários.
-3. Remova esses campos da lista do `cast/4`.
-4. Para URLs do YouTube, avise o usuário sobre a conversão para minúsculas
-   (ver limitações) antes de adotar `cast_video_url/3`.
-5. Escreva testes e rode `mix test`.
+1. Check whether the dependency is already in `mix.exs`.
+2. Identify the schema and the fields, and import only the modules you need.
+3. Remove those fields from the `cast/4` list.
+4. For YouTube URLs, warn the user about the lowercase conversion (see
+   limitations) before adopting `cast_video_url/3`.
+5. Write tests and run `mix test`.

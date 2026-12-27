@@ -1,8 +1,10 @@
+[English](testing-and-troubleshooting.md) | [Português (Brasil)](testing-and-troubleshooting.pt-BR.md)
+
 # Testes, erros comuns e limitações
 
 ## Testes
 
-Os changesets não precisam de banco. Exemplo para o schema do `SKILL.md`:
+Os changesets não precisam de banco. Exemplo para o schema do `SKILL.pt-BR.md`:
 
 ```elixir
 defmodule MinhaApp.UsuarioTest do

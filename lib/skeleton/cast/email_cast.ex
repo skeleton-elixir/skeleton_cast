@@ -1,19 +1,19 @@
 defmodule Skeleton.Cast.Email do
   @moduledoc """
-  Cast, normalização e validação de campos de e-mail em um `Ecto.Changeset`.
+  Casting, normalization and validation of email fields in an `Ecto.Changeset`.
 
-  A função `cast_email/3` espera um changeset que já passou por
-  `Ecto.Changeset.cast/4`, pois lê o valor de `changeset.params`.
+  `cast_email/3` expects a changeset that has already been through
+  `Ecto.Changeset.cast/4`, because it reads the value from `changeset.params`.
 
-      iex> tipos = %{email: :string}
+      iex> types = %{email: :string}
       iex> changeset =
-      ...>   {%{}, tipos}
-      ...>   |> Ecto.Changeset.cast(%{email: "  Pessoa@Exemplo.COM "}, [])
+      ...>   {%{}, types}
+      ...>   |> Ecto.Changeset.cast(%{email: "  Person@Example.COM "}, [])
       ...>   |> Skeleton.Cast.Email.cast_email(:email, required: true)
       iex> changeset.valid?
       true
       iex> changeset.changes
-      %{email: "pessoa@exemplo.com"}
+      %{email: "person@example.com"}
   """
 
   import Ecto.Changeset
@@ -21,30 +21,29 @@ defmodule Skeleton.Cast.Email do
   @email_regexp ~r(^[\w!#$%&'*+\-/=?^`{|}~.]+@[\w!#$%&'*+\-/=?^`{|}~.]+\.[\w!#$%&'*+\-/=?^`{|}~]+$)
 
   @doc """
-  Faz o cast de `field` a partir dos parâmetros do changeset, converte o valor
-  para minúsculas, remove espaços nas pontas e valida o formato.
+  Casts `field` from the changeset parameters, converts the value to lowercase,
+  trims surrounding whitespace and validates the format.
 
-  ## Opções
+  ## Options
 
-    * `:required` - quando verdadeira, o campo é obrigatório. Padrão: não
-      obrigatório.
+    * `:required` - when truthy, the field is required. Default: not required.
 
-  ## Comportamento
+  ## Behaviour
 
-    * A validação de formato é propositalmente simples: exige uma parte local,
-      um `@` e um domínio com pelo menos um ponto. Caracteres acentuados não
-      são aceitos. Ela não garante que o endereço exista.
-    * Se o campo não vier nos parâmetros, mas o valor atual não estiver
-      normalizado (por exemplo, em maiúsculas), a versão normalizada é
-      registrada como mudança e validada.
-    * Se o campo já tiver um erro (como ser obrigatório e estar vazio), a
-      normalização e a validação de formato são puladas.
+    * Format validation is deliberately simple: it requires a local part, an `@`
+      and a domain with at least one dot. Accented characters are not accepted.
+      It does not guarantee that the address exists.
+    * If the field is not in the parameters but the current value is not
+      normalized (for example, it is uppercase), the normalized version is
+      recorded as a change and validated.
+    * If the field already has an error (such as being required and empty),
+      normalization and format validation are skipped.
 
-  Em caso de formato inválido, o erro adicionado é
+  On an invalid format, the added error is
   `{"has invalid format", [validation: :format]}`.
 
-  Levanta `Ecto.CastError` se `changeset.params` for `nil`, isto é, se o
-  changeset não tiver passado por `Ecto.Changeset.cast/4`.
+  Raises `Ecto.CastError` if `changeset.params` is `nil`, that is, if the
+  changeset has not been through `Ecto.Changeset.cast/4`.
   """
   @spec cast_email(Ecto.Changeset.t(), atom(), keyword()) :: Ecto.Changeset.t()
   def cast_email(changeset, field, opts \\ []) do
@@ -72,8 +71,8 @@ defmodule Skeleton.Cast.Email do
     end
   end
 
-  # Usa `get_field/2` (mudança ou valor atual), por isso um valor já salvo e
-  # fora do padrão também é normalizado.
+  # Uses `get_field/2` (change or current value), so an already stored value that
+  # is not normalized gets normalized too.
   defp format_email(changeset, field) do
     if email = get_field(changeset, field) do
       email = email |> String.downcase() |> String.trim()

@@ -1,21 +1,25 @@
+[English](CHANGELOG.md) | [Português (Brasil)](CHANGELOG.pt-BR.md)
+
 # Changelog
 
-Todas as mudanças relevantes deste projeto são registradas neste arquivo.
+All notable changes to this project are documented in this file.
 
-O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Não lançado]
+## [Unreleased]
 
-### Adicionado
+### Added
 
-- Documentação (`@moduledoc`, `@doc`, `@spec` e comentários) dos módulos de
-  e-mail, senha e URL de vídeo.
-- Doctests dos exemplos da documentação.
-- Skill do Claude em `skills/skeleton-cast-lib`.
-- ExDoc como dependência de desenvolvimento (`mix docs`).
+- Documentation (`@moduledoc`, `@doc`, `@spec` and comments) for the email,
+  password and video URL modules.
+- Doctests for the documentation examples.
+- Claude skill in `skills/skeleton-cast-lib`.
+- ExDoc as a development dependency (`mix docs`).
+- Brazilian Portuguese versions of the README, the changelog and the skill
+  documents. English is the primary language.
 
-### Alterado
+### Changed
 
-- README reescrito, com instalação pelo GitHub e exemplos de uso.
-- `mix.lock` atualizado (Ecto 3.4.5 → 3.15.0), pois a versão antiga não compila
-  no Elixir 1.20. Os requisitos de versão em `mix.exs` não mudaram.
+- README rewritten, with installation from GitHub and usage examples.
+- `mix.lock` updated (Ecto 3.4.5 → 3.15.0), because the old version does not
+  compile on Elixir 1.20. The version requirements in `mix.exs` did not change.

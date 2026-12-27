@@ -40,11 +40,16 @@ defmodule SkeletonCast.MixProject do
     ]
   end
 
-  # Configuração do ExDoc (`mix docs`).
+  # ExDoc configuration (`mix docs`).
   defp docs do
     [
       main: "readme",
-      extras: ["README.md", "CHANGELOG.md"],
+      extras: [
+        "README.md",
+        "CHANGELOG.md",
+        {"README.pt-BR.md", title: "SkeletonCast (Português)"},
+        {"CHANGELOG.pt-BR.md", title: "Changelog (Português)"}
+      ],
       source_ref: "master"
     ]
   end
@@ -57,7 +62,9 @@ defmodule SkeletonCast.MixProject do
       maintainers: @maintainers,
       licenses: ["MIT"],
       links: %{github: @url},
-      files: ~w(lib skills) ++ ~w(CHANGELOG.md LICENSE mix.exs README.md)
+      files:
+        ~w(lib skills) ++
+          ~w(CHANGELOG.md CHANGELOG.pt-BR.md LICENSE mix.exs README.md README.pt-BR.md)
     ]
   end
 end

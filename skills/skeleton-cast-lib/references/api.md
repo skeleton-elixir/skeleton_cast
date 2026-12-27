@@ -1,6 +1,9 @@
-# Referência das funções
+[English](api.md) | [Português (Brasil)](api.pt-BR.md)
 
-Os exemplos usam um changeset sem schema, para poderem ser colados no `iex -S mix`:
+# Function reference
+
+The examples use a schemaless changeset, so they can be pasted into
+`iex -S mix`:
 
 ```elixir
 import Ecto.Changeset
@@ -8,124 +11,125 @@ import Skeleton.Cast.Email
 import Skeleton.Cast.Password
 import Skeleton.Cast.VideoUrl
 
-tipos = %{email: :string, password: :string, video_url: :string}
-novo = fn params -> cast({%{}, tipos}, params, []) end
+types = %{email: :string, password: :string, video_url: :string}
+new = fn params -> cast({%{}, types}, params, []) end
 ```
 
-As três funções retornam um `Ecto.Changeset`. As mensagens de erro são as do
-Ecto, em inglês:
+All three functions return an `Ecto.Changeset`. The error messages are Ecto's, in
+English:
 
-| Situação | Erro no campo |
+| Situation | Error on the field |
 | --- | --- |
-| Obrigatório e vazio | `{"can't be blank", [validation: :required]}` |
-| Formato inválido | `{"has invalid format", [validation: :format]}` |
-| Tipo errado (ex.: número) | `{"is invalid", [type: :string, validation: :cast]}` |
+| Required and empty | `{"can't be blank", [validation: :required]}` |
+| Invalid format | `{"has invalid format", [validation: :format]}` |
+| Wrong type (e.g. a number) | `{"is invalid", [type: :string, validation: :cast]}` |
 
-Não há opção para trocar a mensagem. Traduza com `traverse_errors/2` ou com o
-Gettext da aplicação.
+There is no option to change the message. Translate it with `traverse_errors/2`
+or with the application's Gettext.
 
-Quando o campo já tem erro, as etapas seguintes da função são puladas.
+When the field already has an error, the function's remaining steps are skipped.
 
 ## cast_email/3
 
-Converte para minúsculas, remove espaços nas pontas e valida o formato: parte
-local, `@` e domínio com pelo menos um ponto, sem caracteres acentuados.
+Converts to lowercase, trims surrounding whitespace and validates the format:
+local part, `@` and a domain with at least one dot, with no accented characters.
 
-| Opção | Efeito |
+| Option | Effect |
 | --- | --- |
-| `required: true` | Exige o campo |
+| `required: true` | Requires the field |
 
 ```elixir
-novo.(%{email: "  Pessoa@Exemplo.COM "}) |> cast_email(:email)
-# válido; changes: %{email: "pessoa@exemplo.com"}
+new.(%{email: "  Person@Example.COM "}) |> cast_email(:email)
+# valid; changes: %{email: "person@example.com"}
 
-novo.(%{email: "pessoa@exemplo"}) |> cast_email(:email)
-# inválido: has invalid format
+new.(%{email: "person@example"}) |> cast_email(:email)
+# invalid: has invalid format
 
-novo.(%{email: "   "}) |> cast_email(:email, required: true)
-# inválido: can't be blank
+new.(%{email: "   "}) |> cast_email(:email, required: true)
+# invalid: can't be blank
 
-novo.(%{}) |> cast_email(:email)
-# válido; sem mudanças
+new.(%{}) |> cast_email(:email)
+# valid; no changes
 ```
 
-Se o campo não vier nos parâmetros e o valor atual estiver fora do padrão, a
-versão normalizada vira uma mudança:
+If the field is not in the parameters and the current value is not normalized, the
+normalized version becomes a change:
 
 ```elixir
-cast({%{email: "A@B.COM"}, tipos}, %{}, []) |> cast_email(:email)
+cast({%{email: "A@B.COM"}, types}, %{}, []) |> cast_email(:email)
 # changes: %{email: "a@b.com"}
 ```
 
 ## cast_password/3
 
-Valida a senha sem transformá-la. A validação só roda quando há mudança no
-campo, então uma edição sem `password` não revalida a senha.
+Validates the password without transforming it. Validation only runs when the
+field has a change, so an edit without `password` does not revalidate the
+password.
 
-| Opção | Exige |
+| Option | Requires |
 | --- | --- |
-| `required: true` | Campo presente |
-| `uppercase: true` | Uma letra `A-Z` |
-| `downcase: true` | Uma letra `a-z` |
-| `number: true` | Um dígito `0-9` |
-| `character: true` | Um de `@ $ ! % * ? & , -` |
-| `size: n` | Tamanho mínimo `n` (expressão `.{n,}`) |
-| `regexp: r` | Apenas a expressão `r` (`Regex` ou string) |
+| `required: true` | Field present |
+| `uppercase: true` | One `A-Z` letter |
+| `downcase: true` | One `a-z` letter |
+| `number: true` | One `0-9` digit |
+| `character: true` | One of `@ $ ! % * ? & , -` |
+| `size: n` | Minimum length `n` (expression `.{n,}`) |
+| `regexp: r` | Only the expression `r` (`Regex` or string) |
 
-Precedência:
+Precedence:
 
-1. `regexp:` informada: só ela vale.
-2. Algum requisito informado: só os informados valem.
-3. Nenhum (mesmo que haja `required:`): regra padrão, com 8 ou mais caracteres,
-   minúscula, maiúscula, número e um de `@ $ ! % * ? & , -`.
+1. `regexp:` given: only it applies.
+2. Some requirement given: only the given ones apply.
+3. None (even if `required:` is there): default rule, with 8 or more characters,
+   lowercase, uppercase, digit and one of `@ $ ! % * ? & , -`.
 
 ```elixir
-# Regra padrão
-novo.(%{password: "Senha@123"}) |> cast_password(:password)   # válido
-novo.(%{password: "Senha.123"}) |> cast_password(:password)   # inválido: "." não conta
+# Default rule
+new.(%{password: "Secret@123"}) |> cast_password(:password)   # valid
+new.(%{password: "Secret.123"}) |> cast_password(:password)   # invalid: "." does not count
 
-# Só os requisitos informados
-novo.(%{password: "1"}) |> cast_password(:password, number: true)        # válido
-novo.(%{password: "abc123"}) |> cast_password(:password, size: 8)        # inválido
+# Only the given requirements
+new.(%{password: "1"}) |> cast_password(:password, number: true)        # valid
+new.(%{password: "abc123"}) |> cast_password(:password, size: 8)        # invalid
 
-# Política completa
-politica = [required: true, size: 10, uppercase: true, downcase: true, number: true, character: true]
-novo.(%{password: "Abcdefghi1-"}) |> cast_password(:password, politica)  # válido
+# Full policy
+policy = [required: true, size: 10, uppercase: true, downcase: true, number: true, character: true]
+new.(%{password: "Abcdefghi1-"}) |> cast_password(:password, policy)  # valid
 
-# Expressão própria: ancore com ^ e $ (ou \A e \z) para validar o valor inteiro
-novo.(%{password: "123456"}) |> cast_password(:password, regexp: ~r/\A\d{6}\z/)   # válido
-novo.(%{password: "123456"}) |> cast_password(:password, regexp: "\\A\\d{6}\\z")  # válido
+# Custom expression: anchor it with ^ and $ (or \A and \z) to validate the whole value
+new.(%{password: "123456"}) |> cast_password(:password, regexp: ~r/\A\d{6}\z/)   # valid
+new.(%{password: "123456"}) |> cast_password(:password, regexp: "\\A\\d{6}\\z")  # valid
 ```
 
 ## cast_video_url/3
 
-Converte para minúsculas, remove espaços nas pontas e valida o formato.
+Converts to lowercase, trims surrounding whitespace and validates the format.
 
-| Opção | Efeito |
+| Option | Effect |
 | --- | --- |
-| `sources: [...]` | **Obrigatória.** `:youtube`, `:vimeo` ou ambos |
-| `required: true` | Exige o campo |
+| `sources: [...]` | **Mandatory.** `:youtube`, `:vimeo` or both |
+| `required: true` | Requires the field |
 
-Informe sempre ao menos uma fonte e apenas esses dois valores.
+Always give at least one source, and only those two values.
 
 ```elixir
-novo.(%{video_url: "https://vimeo.com/62092214"})
+new.(%{video_url: "https://vimeo.com/62092214"})
 |> cast_video_url(:video_url, sources: [:vimeo])
-# válido
+# valid
 
-novo.(%{video_url: "https://youtu.be/DFYRQ_zQ-gk"})
+new.(%{video_url: "https://youtu.be/DFYRQ_zQ-gk"})
 |> cast_video_url(:video_url, sources: [:youtube])
-# válido; changes: %{video_url: "https://youtu.be/dfyrq_zq-gk"}
+# valid; changes: %{video_url: "https://youtu.be/dfyrq_zq-gk"}
 
-novo.(%{video_url: "youtu.be/DFYRQ_zQ-gk"})
+new.(%{video_url: "youtu.be/DFYRQ_zQ-gk"})
 |> cast_video_url(:video_url, sources: [:youtube])
-# inválido: falta http:// ou https://
+# invalid: http:// or https:// is missing
 
-novo.(%{video_url: "https://vimeo.com/62092214"})
+new.(%{video_url: "https://vimeo.com/62092214"})
 |> cast_video_url(:video_url, sources: [:youtube])
-# inválido: fonte não aceita
+# invalid: source not accepted
 ```
 
-Formatos do YouTube cobertos pelos testes: `watch?v=`, `/v/`, `/embed/` e
-`youtu.be/`, com ou sem `www.`/`m.` conforme o host. Vimeo: `vimeo.com/<número>`,
-com ou sem `www.`.
+YouTube formats covered by the tests: `watch?v=`, `/v/`, `/embed/` and
+`youtu.be/`, with or without `www.`/`m.` depending on the host. Vimeo:
+`vimeo.com/<number>`, with or without `www.`.
