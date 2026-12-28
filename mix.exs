@@ -20,22 +20,37 @@ defmodule SkeletonCast.MixProject do
       maintainers: @maintainers,
       description: "Elixir structure",
       start_permanent: Mix.env() == :prod,
-      deps: deps()
-
+      deps: deps(),
+      docs: docs()
     ]
   end
 
   # Run "mix help compile.app" to learn about applications.
   def application do
     [
-      extra_applications: [:logger],
+      extra_applications: [:logger]
     ]
   end
 
   # Run "mix help deps" to learn about dependencies.
   defp deps do
     [
-      {:ecto, "~> 3.0"}
+      {:ecto, "~> 3.0"},
+      {:ex_doc, "~> 0.34", only: :dev, runtime: false}
+    ]
+  end
+
+  # ExDoc configuration (`mix docs`).
+  defp docs do
+    [
+      main: "readme",
+      extras: [
+        "README.md",
+        "CHANGELOG.md",
+        {"README.pt-BR.md", title: "SkeletonCast (Português)"},
+        {"CHANGELOG.pt-BR.md", title: "Changelog (Português)"}
+      ],
+      source_ref: "master"
     ]
   end
 
@@ -47,7 +62,9 @@ defmodule SkeletonCast.MixProject do
       maintainers: @maintainers,
       licenses: ["MIT"],
       links: %{github: @url},
-      files: ~w(lib) ++ ~w(CHANGELOG.md LICENSE mix.exs README.md)
+      files:
+        ~w(lib skills) ++
+          ~w(CHANGELOG.md CHANGELOG.pt-BR.md LICENSE mix.exs README.md README.pt-BR.md)
     ]
   end
 end

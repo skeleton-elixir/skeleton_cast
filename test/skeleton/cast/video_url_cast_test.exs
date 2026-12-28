@@ -3,6 +3,8 @@ defmodule Skeleton.Cast.VideoUrlTest do
   alias Skeleton.App.User
   import Skeleton.Cast.VideoUrl
 
+  doctest Skeleton.Cast.VideoUrl
+
   describe "Validating youtube url" do
     test "valid video url" do
       [

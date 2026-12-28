@@ -3,6 +3,8 @@ defmodule Skeleton.Cast.EmailTest do
   alias Skeleton.App.User
   import Skeleton.Cast.Email
 
+  doctest Skeleton.Cast.Email
+
   describe "Validating" do
     test "valid email" do
       [
